@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meet-pass · التقابل</title>
+<meta name="description" content="خط سكة حديد فردي: القطرين لازم يتقابلوا في محطة. الأداة بتلاقي الخطة اللي أقل تأخير ممكن.">
+<style>
+:root{--bg:#080c13;--panel:#101822;--panel2:#15202c;--line:#22303f;--ink:#e9eff7;--dim:#8ea3b8;
+--acc:#5ac8fa;--good:#3ddc97;--warn:#ffc247;--bad:#ff6b6b;--up:#5ac8fa;--dn:#ff9f45}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1200px 700px at 70% -10%,#12202f 0%,var(--bg) 60%) no-repeat,var(--bg);
+color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 18px 60px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+h1{font-size:clamp(23px,3.6vw,34px);margin:0 0 6px;letter-spacing:-.5px}
+h1 span{color:var(--acc)}
+.lede{margin:0;color:var(--dim);max-width:64ch;font-size:15px}
+#lang{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 16px;font:inherit;font-size:13px;cursor:pointer}
+#lang:hover{border-color:var(--acc);color:var(--acc)}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.top{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:860px){.top{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.panel h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0 0 12px;font-weight:600}
+.big{font-size:clamp(38px,6vw,58px);font-weight:700;line-height:1;letter-spacing:-2px;margin:0}
+.big small{font-size:.28em;font-weight:500;color:var(--dim);letter-spacing:0;margin-inline-start:8px}
+.sub{color:var(--dim);font-size:13.5px;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.stat dt{font-size:11.5px;color:var(--dim);margin:0 0 3px}
+.stat dd{margin:0;font-size:18px;font-weight:600}
+.stat dd small{font-size:11px;color:var(--dim);font-weight:400}
+canvas{width:100%;display:block;border-radius:10px}
+.chart .cap{font-size:12px;color:var(--dim);margin:7px 2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--dim);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:5px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start;margin-top:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.ctl{margin-bottom:11px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--dim);margin-bottom:4px}
+.ctl label b{color:var(--ink);font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.presets button{border:1px solid var(--line);background:var(--panel2);color:var(--dim);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.presets button:hover{color:var(--ink);border-color:var(--acc)}
+.presets button.on{color:#080c13;background:var(--acc);border-color:var(--acc);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:start;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:12px}
+td.n{white-space:nowrap}
+.notes{margin-top:18px;font-size:13px;color:var(--dim)}
+.notes h2{color:var(--ink);font-size:15px;margin:0 0 8px}
+.notes ul{margin:0;padding-inline-start:18px}
+.notes li{margin-bottom:6px}
+footer{margin-top:24px;font-size:12px;color:#64798f;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>meet-pass <span>·</span> <span id="t-title">التقابل</span></h1>
+    <p class="lede" id="t-lede">على خط سكة حديد فردي، قطرين جايين في اتجاهين متعاكسين لازم يتقابلوا في محطة فيها حوش. مكان التقابل بيحدد مين يستنى وقد إيه. الأداة بتجرّب كل ترتيبات الأولوية وتطلع الخطة اللي أقل تأخير ممكن.</p>
+  </div>
+  <button id="lang">English</button>
+</header>
+
+<div class="top">
+  <div class="panel">
+    <div class="big"><span id="v-total" class="num">–</span><small id="t-min">دقيقة تأخير</small></div>
+    <div class="sub" id="v-sub"></div>
+    <dl class="stats">
+      <div class="stat"><dt id="t-trains">قطرات</dt><dd><span id="v-trains" class="num">–</span></dd></div>
+      <div class="stat"><dt id="t-worst">أكتر قطر اتأخر</dt><dd><span id="v-worst" class="num">–</span> <small id="t-min2">دقيقة</small></dd></div>
+      <div class="stat"><dt id="t-meets">تقابلات</dt><dd><span id="v-meets" class="num">–</span></dd></div>
+      <div class="stat"><dt id="t-orders">ترتيبات اتجرّبت</dt><dd><span id="v-orders" class="num">–</span></dd></div>
+    </dl>
+  </div>
+  <div class="panel">
+    <h2 id="t-verdict">الخطة</h2>
+    <div id="verdict" style="font-size:14.5px"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+
+<div class="panel chart">
+  <h2 id="t-chart">الخط الزمني: المسافة على المحور الرأسي والوقت على الأفقي</h2>
+  <canvas id="c1" height="420"></canvas>
+  <div class="cap" id="t-cap">الخط المايل = قطار ماشي، والخط الرأسي = قطار واقف مستني. المحطات اللي فيها حوش معلّمة على المحور.</div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2 id="t-inputs">السيناريو</h2>
+    <div class="presets" id="presets"></div>
+    <div id="controls"></div>
+  </div>
+  <div class="panel">
+    <h2 id="t-table">التأخير لكل قطر</h2>
+    <table>
+      <thead><tr><th id="t-th1">القطر</th><th id="t-th2">الاتجاه</th><th id="t-th3">التأخير</th><th id="t-th4">الاستنى</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="notes">
+  <h2 id="t-limits">الحدود الصادقة</h2>
+  <ul id="limits-list"></ul>
+</div>
+
+<footer><span id="t-foot">مشروع مفتوح المصدر · <a href="https://github.com/shenoudaemad/meet-pass">الكود على GitHub</a> · رخصة MIT</span></footer>
+</div>
+<script src="model.js"></script>
+<script>
+(function(){
+'use strict';
+var M = window.MeetPass;
+var $ = function(id){ return document.getElementById(id); };
+var lang = 'ar';
+
+var I18N = {
+  ar:{title:'التقابل',lang:'English',dir:'rtl',
+    lede:'على خط سكة حديد فردي، قطرين جايين في اتجاهين متعاكسين لازم يتقابلوا في محطة فيها حوش. مكان التقابل بيحدد مين يستنى وقد إيه. الأداة بتجرّب كل ترتيبات الأولوية وتطلع الخطة اللي أقل تأخير ممكن.',
+    min:'دقيقة تأخير',min2:'دقيقة',trains:'قطرات',worst:'أكتر قطر اتأخر',meets:'تقابلات',orders:'ترتيبات اتجرّبت',
+    verdict:'الخطة',chart:'الخط الزمني: المسافة على المحور الرأسي والوقت على الأفقي',
+    cap:'الخط المايل = قطار ماشي، والخط الرأسي = قطار واقف مستني. المحطات اللي فيها حوش معلّمة على المحور.',
+    inputs:'السيناريو',table:'التأخير لكل قطر',th1:'القطر',th2:'الاتجاه',th3:'التأخير',th4:'الاستنى',
+    limits:'الحدود الصادقة',foot:'مشروع مفتوح المصدر · <a href="https://github.com/shenoudaemad/meet-pass">الكود على GitHub</a> · رخصة MIT',
+    up:'رايح',dn:'راجع',lup:'قطرات رايحة',ldn:'قطرات راجعة',lspace:'الفاصل بين القطرات',lspeed:'السرعة',lhead:'زمن الأمان',llate:'تأخير قطر واحد',
+    optimal:'أقل تأخير ممكن (جرّبنا كل الترتيبات)',best:'أفضل خطة من {n} ترتيب',
+    sum:'{n} قطر على {km} كم، {loops} محطة فيها حوش', none:'مفيش تقابل — كل قطر ماشي لوحده',
+    delayed:'أكتر قطر اتأخر {id} بـ {m} دقيقة', total:'مجموع التأخير {m} دقيقة', meetsN:'{n} تقابل'},
+  en:{title:'meet-pass',lang:'العربية',dir:'ltr',
+    lede:'On a single-track line, two trains running towards each other have to pass at a station with a loop. Where they meet decides who waits and for how long. This tries every priority order and returns the plan with the least total delay.',
+    min:'minutes of delay',min2:'min',trains:'trains',worst:'worst train',meets:'meets',orders:'orders tried',
+    verdict:'the plan',chart:'stringline: distance up, time across',
+    cap:'A sloping line is a train running, a vertical line is a train waiting. Stations with a loop are marked on the axis.',
+    inputs:'scenario',table:'delay by train',th1:'train',th2:'direction',th3:'delay',th4:'waited',
+    limits:'Honest limits',foot:'Open source · <a href="https://github.com/shenoudaemad/meet-pass">code on GitHub</a> · MIT licence',
+    up:'up',dn:'down',lup:'up trains',ldn:'down trains',lspace:'spacing',lspeed:'speed',lhead:'headway',llate:'one train late by',
+    optimal:'the least possible delay (every order tried)',best:'best of {n} orders',
+    sum:'{n} trains over {km} km, {loops} stations with a loop', none:'no meets needed, every train runs free',
+    delayed:'worst is {id} at {m} minutes', total:'total delay {m} minutes', meetsN:'{n} meets'}
+};
+
+var LIMITS = {
+  ar:[
+    'موديل مبسّط: الخط كله فردي، وكل محطة فيها حوش بتستحمل أي عدد من القطرات المستنية. الحقيقة إن الحوش بيستحمل قطرين.',
+    'القطرات كلها بنفس السرعة. الخلط بين قطار سريع وبطيء بيغيّر الخطة تمامًا.',
+    'مفيش إشارات ولا بلوكات جوه المحطة، ولا زمن صعود ونزول مسافرين غير الاستنى اللي الحاسبة بتحسبه.',
+    'الأولوية بتتحدد بالترتيب اللي الأداة بتجرّبه، والوزن اللي بتديه لكل قطر. مش فيه جدول تشغيل حقيقي.',
+    'الخطة المثالية مضمونة لما القطرات ٥ أو أقل (بنعدّ كل الترتيبات). فوق كده دي أفضل خطة لقيناها من ترتيبات عشوائية.',
+    'مفيش تأخير من أسباب تانية (أعطال، إشارات، صعود مسافرين) — كل التأخير هنا جاي من التقابل بس.'
+  ],
+  en:[
+    'Simplified model: the whole line is single track, and every station with a loop can hold any number of waiting trains. A real loop holds two.',
+    'Every train has the same speed. Mixing fast and slow trains changes the plan completely.',
+    'No signals or block instruments inside a station, and no boarding time beyond the waits computed here.',
+    'Priority comes from the order the tool tries and the weight you give each train. There is no real timetable behind it.',
+    'The optimal plan is guaranteed for five trains or fewer (every order is tried). Above that it is the best plan found among random orders.',
+    'No delays from anything else (failures, signals, boarding): every minute here comes from meeting the other train.'
+  ]
+};
+
+var LINES = {
+  delta: {name:'دلتا', nodes:[
+    {name:'القاهرة', km:0, loop:true},{name:'قليوب', km:20, loop:true},{name:'بنها', km:45, loop:true},
+    {name:'طوخ', km:70, loop:false},{name:'طنطا', km:95, loop:true},{name:'كفر الزيات', km:120, loop:true},
+    {name:'دمنهور', km:160, loop:true},{name:'سيدي جابر', km:200, loop:false},{name:'الإسكندرية', km:220, loop:true}]},
+  saidi: {name:'صعيدي', nodes:[
+    {name:'أسيوط', km:0, loop:true},{name:'ديروط', km:30, loop:true},{name:'القوصية', km:60, loop:false},
+    {name:'ملوي', km:75, loop:true},{name:'مطاي', km:100, loop:false},{name:'المنيا', km:120, loop:true},
+    {name:'بني سويف', km:150, loop:true},{name:'الواسطى', km:175, loop:false},{name:'أطفيح', km:200, loop:true},
+    {name:'الجيزة', km:240, loop:true}]},
+  short: {name:'قصير', nodes:[
+    {name:'أ', km:0, loop:true},{name:'ب', km:15, loop:false},{name:'ج', km:30, loop:true},
+    {name:'د', km:45, loop:false},{name:'هـ', km:60, loop:true}]}
+};
+
+var CONTROLS = [
+  {k:'up', min:1, max:6, step:1, ar:'قطرات رايحة', en:'up trains'},
+  {k:'dn', min:1, max:6, step:1, ar:'قطرات راجعة', en:'down trains'},
+  {k:'space', min:10, max:90, step:5, unit:'min', ar:'الفاصل', en:'spacing'},
+  {k:'speed', min:40, max:130, step:5, unit:'km/h', ar:'السرعة', en:'speed'},
+  {k:'headway', min:2, max:8, step:1, unit:'min', ar:'زمن الأمان', en:'headway'},
+  {k:'late', min:0, max:40, step:5, unit:'min', ar:'تأخير قطر', en:'one train late'}
+];
+
+var PRESETS = [
+  {ar:'خط الدلتا', en:'delta line', p:{line:'delta', up:3, dn:3, space:60, speed:90, headway:3, late:0}},
+  {ar:'خط الصعيد', en:'upper egypt', p:{line:'saidi', up:3, dn:2, space:45, speed:70, headway:4, late:0}},
+  {ar:'قطار متأخر', en:'one train late', p:{line:'delta', up:3, dn:3, space:30, speed:90, headway:3, late:25}},
+  {ar:'ازدحام', en:'rush', p:{line:'short', up:4, dn:4, space:12, speed:80, headway:3, late:0}},
+  {ar:'خط فاضي', en:'quiet line', p:{line:'delta', up:1, dn:1, space:60, speed:90, headway:3, late:0}}
+];
+
+var state = {line:'delta', up:3, dn:3, space:60, speed:90, headway:3, late:0};
+var exactLimit = 5;
+
+function fmt(v,d){ if(v===undefined||v===null||!isFinite(v)) return '–';
+  return v.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
+
+function buildTrains(){
+  var L = LINES[state.line], trains = [], i;
+  for (i = 0; i < state.up; i++) trains.push({id:'U'+(i+1), direction:1, dep:i*state.space, speed:state.speed, weight:1});
+  for (i = 0; i < state.dn; i++) trains.push({id:'D'+(i+1), direction:-1, dep:state.space/2 + i*state.space, speed:state.speed, weight:1});
+  if (state.late > 0 && trains.length > 2) trains[1].dep += state.late;
+  return trains;
+}
+
+function buildLine(){
+  var L = LINES[state.line];
+  return {name:L.name, nodes:L.nodes, headway:state.headway, capacity:2};
+}
+
+function render(){
+  if (!M) return;
+  var line = buildLine(), trains = buildTrains();
+  var exact = trains.length <= exactLimit;
+  var tries = exact ? 0 : 400;
+  var plan = exact ? M.solveExact(line, trains) : M.solve(line, trains, tries, 11);
+  var T = I18N[lang];
+
+  var total = plan.total, worst = null, worstV = -1;
+  trains.forEach(function(t){ var d = plan.delays[t.id] || 0; if (d > worstV) { worstV = d; worst = t; } });
+
+  $('v-total').textContent = total.toFixed(0);
+  $('v-sub').textContent = T.sum.replace('{n}', trains.length)
+    .replace('{km}', Math.round(line.nodes[line.nodes.length-1].km))
+    .replace('{loops}', line.nodes.filter(function(n){return n.loop;}).length);
+  $('v-trains').textContent = trains.length;
+  $('v-worst').textContent = worstV.toFixed(0);
+  $('v-meets').textContent = countMeets(line, trains, plan);
+  $('v-orders').textContent = exact ? fmt(factorial(trains.length)) : fmt(tries + 1);
+
+  var v = $('verdict');
+  var meets = countMeets(line, trains, plan);
+  v.innerHTML = '<div>' + (meets === 0 ? T.none : T.meetsN.replace('{n}', meets)) + '</div>' +
+    '<div style="margin-top:6px">' + T.total.replace('{m}', total.toFixed(0)) + '</div>' +
+    '<div style="margin-top:6px;color:#8ea3b8;font-size:13px">' + (exact ? T.optimal : T.best.replace('{n}', fmt(tries+1))) + '</div>';
+
+  var body = $('tbody');
+  body.innerHTML = '';
+  trains.forEach(function(t){
+    var tr = document.createElement('tr');
+    var dirTxt = t.direction > 0 ? T.up : T.dn;
+    tr.innerHTML = '<td>' + t.id + '</td><td>' + dirTxt + '</td><td class="n"><bdi dir="ltr">' +
+      (plan.delays[t.id] || 0).toFixed(1) + '</bdi></td><td class="n"><bdi dir="ltr">' +
+      (plan.waits[t.id] || 0).toFixed(1) + '</bdi></td>';
+    body.appendChild(tr);
+  });
+
+  draw(line, trains, plan);
+}
+
+function factorial(n){ var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+
+function countMeets(line, trains, plan){
+  // every pair of opposing trains has to pass once, so the count is the number of pairs
+  var up = trains.filter(function(t){ return t.direction > 0; }).length;
+  var dn = trains.length - up;
+  return up * dn;
+}
+
+function setupCanvas(cv, hCss){
+  var dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(hCss * dpr);
+  cv.style.height = hCss + 'px';
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx:ctx, w:w, h:hCss};
+}
+
+function draw(line, trains, plan){
+  var cv = $('c1');
+  var box = setupCanvas(cv, 420);
+  var ctx = box.ctx;
+  var pad = {l:92, r:16, t:14, b:34};
+  var w = box.w - pad.l - pad.r, h = box.h - pad.t - pad.b;
+  ctx.clearRect(0, 0, box.w, box.h);
+  ctx.font = '11px "Segoe UI",Tahoma,sans-serif';
+
+  var maxT = 0, i, j;
+  for (i = 0; i < plan.legs.length; i++) maxT = Math.max(maxT, plan.legs[i].end);
+  maxT = Math.ceil((maxT + 10) / 30) * 30;
+  var kmMax = line.nodes[line.nodes.length - 1].km;
+  var X = function(t){ return pad.l + t / maxT * w; };
+  var Y = function(km){ return pad.t + (1 - km / kmMax) * h; };
+
+  // grid + stations
+  for (i = 0; i <= 4; i++) {
+    var x = pad.l + w * i / 4;
+    ctx.strokeStyle = '#1a2532';
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + h); ctx.stroke();
+    ctx.fillStyle = '#5f7285'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(Math.round(maxT * i / 4) + '', x, pad.t + h + 6);
+  }
+  line.nodes.forEach(function(n){
+    var y = Y(n.km);
+    ctx.strokeStyle = n.loop ? '#2d4358' : '#1c2836';
+    ctx.setLineDash(n.loop ? [] : [3, 5]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = n.loop ? '#8ea3b8' : '#4d6072';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(n.name, pad.l - 8, y);
+    if (n.loop) { ctx.fillStyle = '#5ac8fa'; ctx.fillRect(pad.l - 4, y - 3, 4, 6); }
+  });
+
+  // trains
+  var colours = ['#5ac8fa', '#3ddc97', '#ff9f45', '#c792ea', '#ff6b6b', '#ffd166', '#7ee787', '#f78fb3'];
+  trains.forEach(function(t, idx){
+    var colour = t.direction > 0 ? colours[idx % colours.length] : colours[(idx + 4) % colours.length];
+    var mine = plan.legs.filter(function(l){ return l.train === t.id; })
+      .sort(function(a, b){ return a.start - b.start; });
+    if (!mine.length) return;
+    ctx.strokeStyle = colour; ctx.lineWidth = 2.2; ctx.beginPath();
+    var startKm = t.direction > 0 ? line.nodes[mine[0].first].km : line.nodes[mine[0].first + 1].km;
+    ctx.moveTo(X(mine[0].start), Y(startKm));
+    for (i = 0; i < mine.length; i++) {
+      var l = mine[i];
+      var aKm = t.direction > 0 ? line.nodes[l.first].km : line.nodes[l.first + 1].km;
+      var bKm = t.direction > 0 ? line.nodes[l.last + 1].km : line.nodes[l.last].km;
+      ctx.lineTo(X(l.start), Y(aKm));
+      ctx.lineTo(X(l.end), Y(bKm));
+      if (i + 1 < mine.length) ctx.lineTo(X(mine[i + 1].start), Y(bKm));
+    }
+    ctx.stroke();
+    // label at the start
+    var l0 = mine[0];
+    ctx.fillStyle = colour; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(t.id, X(l0.start) + 4, Y(startKm) + (t.direction > 0 ? -8 : 8));
+  });
+
+  ctx.fillStyle = '#5f7285'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText(I18N[lang].min, pad.l + w / 2, box.h - 12);
+}
+
+function buildControls(){
+  var host = $('controls');
+  host.innerHTML = '';
+  CONTROLS.forEach(function(c){
+    var wrap = document.createElement('div');
+    wrap.className = 'ctl';
+    var id = 'c-' + c.k;
+    wrap.innerHTML = '<label for="' + id + '"><span>' + c.ar + ' · ' + c.en + '</span><b id="' + id + '-v"></b></label>' +
+      '<input type="range" id="' + id + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '">';
+    host.appendChild(wrap);
+    var input = wrap.querySelector('input');
+    input.value = state[c.k];
+    input.addEventListener('input', function(){
+      state[c.k] = parseFloat(input.value);
+      Array.prototype.forEach.call(document.querySelectorAll('#presets button'), function(b){ b.classList.remove('on'); });
+      render();
+    });
+  });
+}
+
+function showControlValues(){
+  CONTROLS.forEach(function(c){
+    var el = $('c-' + c.k + '-v');
+    if (!el) return;
+    el.innerHTML = '<bdi dir="ltr">' + fmt(state[c.k]) + (c.unit ? ' ' + c.unit : '') + '</bdi>';
+  });
+}
+
+function buildPresets(){
+  var host = $('presets');
+  host.innerHTML = '';
+  PRESETS.forEach(function(pr){
+    var b = document.createElement('button');
+    b.textContent = pr[lang];
+    b.addEventListener('click', function(){
+      Object.keys(pr.p).forEach(function(k){ state[k] = pr.p[k]; });
+      CONTROLS.forEach(function(c){ var el = $('c-' + c.k); if (el) el.value = state[c.k]; });
+      Array.prototype.forEach.call(host.children, function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      render();
+    });
+    host.appendChild(b);
+  });
+}
+
+function applyLang(){
+  var T = I18N[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = T.dir;
+  $('lang').textContent = T.lang;
+  $('t-title').textContent = T.title;
+  $('t-lede').textContent = T.lede;
+  $('t-min').textContent = T.min;
+  $('t-min2').textContent = T.min2;
+  $('t-trains').textContent = T.trains;
+  $('t-worst').textContent = T.worst;
+  $('t-meets').textContent = T.meets;
+  $('t-orders').textContent = T.orders;
+  $('t-verdict').textContent = T.verdict;
+  $('t-chart').textContent = T.chart;
+  $('t-cap').textContent = T.cap;
+  $('t-inputs').textContent = T.inputs;
+  $('t-table').textContent = T.table;
+  $('t-th1').textContent = T.th1;
+  $('t-th2').textContent = T.th2;
+  $('t-th3').textContent = T.th3;
+  $('t-th4').textContent = T.th4;
+  $('t-limits').textContent = T.limits;
+  $('t-foot').innerHTML = T.foot;
+  CONTROLS.forEach(function(c){
+    var lab = document.querySelector('label[for="c-' + c.k + '"] span');
+    if (lab) lab.textContent = (lang === 'ar' ? c.ar + ' · ' + c.en : c.en + ' · ' + c.ar);
+  });
+  var ul = $('limits-list');
+  ul.innerHTML = '';
+  LIMITS[lang].forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  buildPresets();
+  showControlValues();
+  render();
+}
+
+var q = (location.search.match(/[?&]lang=(ar|en)/) || [])[1];
+if (q) lang = q;
+$('lang').addEventListener('click', function(){ lang = lang === 'ar' ? 'en' : 'ar'; applyLang(); });
+window.addEventListener('resize', function(){ render(); });
+
+buildControls();
+applyLang();
+})();
+
+</script>
+</body>
+</html>
