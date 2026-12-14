@@ -34,7 +34,7 @@ python3 verify.py     # فحوصات الجدولة
 | السيناريو | مجموع التأخير | أكتر قطر |
 |---|---|---|
 | خط الدلتا، ٣ رايحة و٣ راجعة، فاصل ٦٠ دقيقة | ٢٠٥ دقيقة | ٥٢ دقيقة |
-| نفس الخط، وقطار متأخر ٢٥ دقيقة عن ميعاده | ٢١١ دقيقة | ٧٢ دقيقة |
+| نفس الخط بفاصل ٦٠ دقيقة، وقطار متأخر ٢٥ دقيقة عن ميعاده | ٢١١ دقيقة | ٧٢ دقيقة |
 | خط الصعيد، ٣ رايحة و٢ راجعة، سرعة ٧٠ | ١٨١ دقيقة | ٥٦ دقيقة |
 | خط قصير ٦٠ كم، ٤+٤ كل ١٢ دقيقة | ٥٤٩ دقيقة | ١٥٥ دقيقة |
 | قطارين بس على خط الدلتا | ٢٠ دقيقة | ٢٠ دقيقة |
@@ -101,7 +101,7 @@ python3 verify.py
 | Scenario | Total delay | Worst train |
 |---|---|---|
 | Delta line, 3 up and 3 down, 60-minute spacing | 205 min | 52 min |
-| Same line with one train 25 minutes late | 211 min | 72 min |
+| Same line at 60-minute spacing, one train 25 minutes late | 211 min | 72 min |
 | Upper Egypt line, 3 up and 2 down at 70 km/h | 181 min | 56 min |
 | Short 60 km line, 4+4 every 12 minutes | 549 min | 155 min |
 | Just two trains on the Delta line | 20 min | 20 min |
