@@ -255,6 +255,11 @@ function render(){
   });
 
   draw(line, trains, plan);
+  CONTROLS.forEach(function(c){
+    var el = $('c-' + c.k);
+    if (el && String(el.value) !== String(state[c.k])) el.value = state[c.k];
+  });
+  showControlValues();
 }
 
 function factorial(n){ var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
